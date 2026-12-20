@@ -2,21 +2,31 @@
 
 ## Scope and position
 
-`meta-silence` is the product layer in the Silence OS workspace. The root `build/conf/bblayers.conf` loads it alongside Poky (`meta`, `meta-poky`, `meta-yocto-bsp`), OpenEmbedded (`meta-oe`, `meta-networking`, `meta-python`), and `meta-raspberrypi`. Root project architecture and build context are documented in [`../../../../docs/architecture/overview.md`](../../../../docs/architecture/overview.md) and [`../../../../docs/architecture/layers.md`](../../../../docs/architecture/layers.md).
+`meta-silence` is the Silence OS product layer. The root `build/conf/bblayers.conf` loads it alongside Poky, meta-openembedded, and meta-raspberrypi. It is an independent Git repository, not a directory tracked by the root repository.
 
-The layer's `conf/layer.conf` registers collection `silence-layer`, priority 4, and Scarthgap compatibility. It adds `recipes-*/*/*.bb` and `recipes-*/*/*.bbappend` to BitBake's recipe discovery. It does not declare `LAYERDEPENDS` in the inspected version.
+Project-wide architecture and build context are documented in the root repository:
 
-## Responsibilities visible in metadata
+- [`docs/architecture/overview.md`](../../../../docs/architecture/overview.md)
+- [`docs/architecture/layers.md`](../../../../docs/architecture/layers.md)
+- [`docs/architecture/versioning.md`](../../../../docs/architecture/versioning.md)
 
-- `conf/distro/silence.conf` defines distro identity and policy, inherits Poky's distro configuration, selects systemd and `usrmerge`, removes NFS, and includes a machine-specific extra configuration.
-- `recipes-core/images/` composes three images: `silence-image`, `silence-dev-image`, and `silence-cron-connected-clock-image`.
-- Product application and library recipes provide connected-clock, Commutator providers/display manager, and e-paper components.
-- Appends add product behavior to ConnMan, ALSA state, systemd, Raspberry Pi boot files, and Linux kernel metadata.
+The layer's `conf/layer.conf` is authoritative for its collection, priority, recipe discovery patterns, compatibility, and dependencies. Re-read it before changing the layer rather than relying on a copied inventory.
 
-The root README documents Raspberry Pi Zero WH, Wi-Fi, and HiFiBerry DAC+ Zero as product intent. The root local configuration selects `raspberrypi0-wifi` but currently selects `DISTRO = "poky"`; these facts do not prove a built or deployed Silence image. Audio overlays are declared in the Linux and Raspberry Pi config appends. The e-paper recipes reference Raspberry Pi-specific `bcm2835` support.
+## Responsibilities
 
-## Configuration caveats
+- `conf/distro/silence.conf`: product distro identity and policy, derived from Poky, with systemd and `usrmerge` selected and NFS removed.
+- `recipes-core/images/`: product image composition; see [recipes.md](recipes.md) for the canonical inventory.
+- `recipes-multimedia/`, `recipes-support/`, and `recipes-devtools/`: product applications and libraries.
+- `recipes-bsp/`, `recipes-connectivity/`, `recipes-core/`, and `recipes-kernel/`: product appends and integration files.
 
-`conf/distro/silence.conf` includes `conf/machine/${MACHINE}-extra.conf`, but no such file is present in this layer's `conf/` tree. The include therefore remains an unresolved configuration issue for this checkout. No project-owned machine configuration is present. The README's proposed U-Boot and SPI settings are local configuration examples, not layer defaults.
+The root README documents Raspberry Pi Zero WH, Wi-Fi, and HiFiBerry DAC+ Zero as product intent. The effective `MACHINE`, `DISTRO`, bootloader, and SPI settings must be read from the ignored local configuration and, when authorized, from BitBake's effective environment. Do not record private configuration values in this documentation.
 
-The README also mentions `silence-commutator-image`; no recipe with that image name exists in the inspected layer. See [`validation.md`](validation.md) and root [`boot-process.md`](../../../../docs/architecture/boot-process.md) for limits on what metadata establishes.
+## Configuration semantics
+
+`conf/distro/silence.conf` uses `include conf/machine/${MACHINE}-extra.conf`. BitBake `include` is optional; `require` is mandatory. If the file is absent from this layer, inspect every `BBPATH` entry and the effective configuration to determine whether another layer supplies it or whether expected machine settings are missing. Its absence from `meta-silence` alone is not a parsing error.
+
+## Service policy
+
+Connected Clock and Commutator services are intended to **start at boot**. Existing cron start/stop entries are legacy integration to review, not a reason to disable systemd boot activation. See [the dated recipe review](recipe-review-2026-12-20.md) for the current static findings and planned recipe work.
+
+See [validation.md](validation.md) for evidence limits and the root [boot-process.md](../../../../docs/architecture/boot-process.md) for hardware validation requirements.
