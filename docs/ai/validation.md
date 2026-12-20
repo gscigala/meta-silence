@@ -46,4 +46,6 @@ No canonical flashing procedure or hardware test suite is documented in the insp
 
 ## Generated files and secrets
 
-Do not hand-edit or commit generated build state such as `build/tmp`, caches, downloads, or build history. Treat credential-bearing generated ConnMan or service configuration as sensitive. Keep credentials out of documentation, diffs, logs, and shared validation reports.
+**Never commit secrets to this repository.** Wi-Fi passphrases, service tokens, private keys, and other credentials must not be added to recipes, appends, patches, service files, documentation, examples, or any other tracked file. Enter real secret values manually in the root repository's ignored `build/conf/local.conf`; use only placeholders in tracked metadata and documentation.
+
+Do not hand-edit or commit generated build state such as `build/tmp`, caches, downloads, or build history. Treat credential-bearing generated ConnMan or service configuration as sensitive. Keep credentials out of documentation, diffs, logs, commits, and shared validation reports. Review staged changes carefully before committing.
